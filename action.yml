@@ -1,0 +1,31 @@
+name: Calendoro API call
+description: Call the Calendoro API from a workflow, with retries, an idempotency key and the response as outputs.
+author: Calendoro contributors
+branding: { icon: calendar, color: blue }
+inputs:
+  api-key: { description: "API key or OAuth access token. Store it in a secret.", required: true }
+  method: { description: "HTTP method.", default: GET }
+  path: { description: "API path, such as /v1/me.", required: true }
+  body: { description: "JSON request body.", default: "" }
+  idempotency-key: { description: "Idempotency-Key header, for the operations that honor it.", default: "" }
+  base-url: { description: "API URL.", default: "https://api.calendoro.app" }
+  fail-on-error: { description: "Fail the step on a 4xx or 5xx response.", default: "true" }
+outputs:
+  status: { description: "HTTP status.", value: "${{ steps.call.outputs.status }}" }
+  response: { description: "Response body.", value: "${{ steps.call.outputs.response }}" }
+  request-id: { description: "x-request-id of the response. Quote it to support.", value: "${{ steps.call.outputs.request-id }}" }
+runs:
+  using: composite
+  steps:
+    - id: call
+      shell: bash
+      # Inputs travel through env, never interpolated into the script, so a value cannot inject shell.
+      env:
+        CALENDORO_API_KEY: ${{ inputs.api-key }}
+        CALENDORO_METHOD: ${{ inputs.method }}
+        CALENDORO_PATH: ${{ inputs.path }}
+        CALENDORO_BODY: ${{ inputs.body }}
+        CALENDORO_IDEMPOTENCY_KEY: ${{ inputs.idempotency-key }}
+        CALENDORO_BASE_URL: ${{ inputs.base-url }}
+        CALENDORO_FAIL_ON_ERROR: ${{ inputs.fail-on-error }}
+      run: bash "$GITHUB_ACTION_PATH/call.sh"
