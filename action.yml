@@ -8,7 +8,7 @@ inputs:
   path: { description: "API path, such as /v1/me.", required: true }
   body: { description: "JSON request body.", default: "" }
   idempotency-key: { description: "Idempotency-Key header, for the operations that honor it.", default: "" }
-  base-url: { description: "API URL.", default: "https://api.calendoro.app" }
+  base-url: { description: "API URL.", default: "https://api.calendoro.com" }
   fail-on-error: { description: "Fail the step on a 4xx or 5xx response.", default: "true" }
 outputs:
   status: { description: "HTTP status.", value: "${{ steps.call.outputs.status }}" }
